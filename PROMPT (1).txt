@@ -1,0 +1,115 @@
+# Complete AI Nafri Attendance Management System — Development Prompt
+
+Build and maintain a working Python Streamlit application named **AI Nafri Attendance Management System** for an organizational personnel/nafri office.
+
+## Required technology
+- Python 3.10 or newer
+- Streamlit user interface
+- SQLite database
+- OpenCV `opencv-contrib-python` with LBPH face recognizer
+- Haar Cascade face detection
+- Pandas and OpenPyXL for reports and Excel export
+- Pillow and NumPy for image processing
+
+## Required deliverables
+- `app.py`: complete, runnable Streamlit application
+- `requirements.txt`: all dependencies
+- `PROMPT.txt`: this specification
+- Create the SQLite database and required folders automatically on first launch.
+
+## Main modules
+1. **Administrator access**
+   - Password-protected application.
+   - Read password from `NAFRI_ADMIN_PASSWORD` environment variable.
+   - Never store a plain-text password in the database.
+   - Warn if a development/default password is being used.
+
+2. **Personnel / Nafri nominal roll**
+   - Unique PCNF/service number (required).
+   - Rank, full name (required), designation, CNIC, mobile number, posting/station and active/inactive status.
+   - Add and edit personnel.
+   - Prevent duplicate PCNF numbers.
+   - Deactivate records rather than deleting attendance history.
+
+3. **Face registration**
+   - Allow upload of multiple JPG/PNG images and camera capture.
+   - Require exactly one clearly detected face per accepted image; if multiple faces are found, ask the operator to retake or crop the image.
+   - Normalize detected face images to a consistent grayscale size.
+   - Store face samples locally, grouped by a non-identifying internal folder key.
+   - Recommend several well-lit, front-facing samples per person.
+   - Provide a train/update model action.
+   - Never silently accept an image when no face is detected.
+
+4. **AI attendance**
+   - Capture a photo from the device camera.
+   - Detect faces and compare them with the trained LBPH model.
+   - Show the proposed PCNF number, name, rank and match distance.
+   - Require operator confirmation before saving attendance.
+   - Lower LBPH distance means a closer match; tune the threshold using representative validation images rather than assuming a universal value.
+   - Prevent duplicate attendance entries for the same person and date.
+   - If no confident match is available, do not guess; provide a supervised manual process.
+   - Do not treat face matching as proof of identity. This baseline has no robust liveness/anti-spoofing capability; clearly disclose this limitation and recommend human supervision.
+
+5. **Attendance records**
+   - Store date, status, in-time, optional out-time, method, match distance and remarks.
+   - Status values: Present, Absent, Leave, Official Duty.
+   - Enforce one record per person per day unless an authorized correction workflow is deliberately implemented.
+   - Show daily and date-range registers.
+
+6. **Dashboard**
+   - Active personnel strength.
+   - Present, leave and not-yet-marked counts for the selected date.
+   - Clearly distinguish “not marked” from verified absence.
+   - Daily attendance table.
+
+7. **Reports**
+   - Date-range filtering.
+   - Status summary and daily breakdown.
+   - CSV and Excel downloads.
+   - Keep PCNF number and personnel names in report exports.
+
+8. **Security and privacy**
+   - Use parameterized SQL queries.
+   - Do not expose biometric samples or CNIC data in public URLs.
+   - Restrict the app and its data directory to authorized personnel.
+   - Document backups, retention, consent, and applicable organizational/legal requirements.
+   - Do not use recognition output alone for disciplinary, payroll, or other high-impact decisions.
+   - Provide a supervised manual verification/correction procedure.
+
+## User interface
+Use a clean, professional Streamlit dashboard suitable for an office. Provide sidebar navigation for Dashboard, Personnel, Face Registration, AI Attendance, Attendance Register, Reports and Settings. Use clear labels, validation messages and confirmation feedback.
+
+## Run instructions
+Install dependencies:
+`pip install -r requirements.txt`
+
+Launch:
+`streamlit run app.py`
+
+Set a strong administrator password before use:
+- Windows PowerShell: `$env:NAFRI_ADMIN_PASSWORD="your-strong-password"`
+- Windows CMD: `set NAFRI_ADMIN_PASSWORD=your-strong-password`
+- Linux/macOS: `export NAFRI_ADMIN_PASSWORD="your-strong-password"`
+
+## Acceptance checks
+- Application starts and initializes SQLite tables automatically.
+- Personnel PCNF numbers are unique.
+- Registration rejects images with no detected face.
+- Model training reports the number of trained samples and people.
+- Unknown faces are not automatically assigned to a person.
+- Attendance requires operator confirmation and cannot be duplicated on the same date.
+- Daily and date-range reports export successfully to CSV and XLSX.
+- Inactive personnel cannot be marked through AI recognition.
+- Settings disclose the model's limitations and explain local data storage.
+
+
+## Excel Nominal Roll Import
+- Accept `.xlsx` and `.xls` nominal roll files.
+- Provide a downloadable Excel template with PCNF No, Rank, Name, Designation, CNIC, Mobile and Posting.
+- Require PCNF No, Rank and Name; other fields are optional.
+- Add new personnel automatically.
+- Update an existing record when PCNF already exists (case-insensitive comparison), and reactivate it.
+- Skip duplicate PCNF entries within the uploaded workbook after the first occurrence.
+- Skip rows missing required fields and show the Excel row number and reason.
+- Display counts of added, updated and skipped rows and allow CSV import-summary download.
+- Preserve attendance history when updating personnel information.
